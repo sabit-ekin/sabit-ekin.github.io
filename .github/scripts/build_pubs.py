@@ -18,10 +18,14 @@ this script. A normal build never goes online; after adding papers to the CV, ru
 Until then a new entry's citation is built from the CV alone (initials instead of full names). The CV wins where
 the two disagree. A record with "manual": true is left alone by --refetch.
 
-cv/ is not part of the site repo, so commit the generated publications.html, assets/publications.bib and
-pubs_meta.json.
+Links to single papers on the other pages (the "Related papers" on research.html) carry the paper's title, so every
+build also points them at that paper's current number (sync_links): CV numbers shift when a paper is added or moves,
+for example from under review to published. A link whose title is no longer in the list is only reported.
+
+cv/ is not part of the site repo, so commit the generated publications.html, assets/publications.bib,
+pubs_meta.json and any page whose links changed.
 """
-import datetime, difflib, hashlib, html, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import datetime, difflib, glob, hashlib, html, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 SRC = 'cv'
 OUT = 'publications.html'
@@ -609,6 +613,45 @@ def render(sections, counts, meta, bibv):
                        j=counts.get('J', 0), c=counts.get('C', 0), b=counts.get('B', 0), p=counts.get('P', 0))
 
 
+PAPER_LINK = re.compile(r'<a href="publications\.html#([A-Z]+\d+)" aria-label="\1: ([^"]*)" title="([^"]*)">\1</a>')
+
+
+def sync_links(page, folder):
+    """Point links to single papers (publications.html#J46) on the other pages at the paper with the link's title."""
+    def norm(t):
+        return re.sub(r'\W+', ' ', html.unescape(re.sub(r'<[^>]+>', '', t))).lower().strip()
+    byid = {k: norm(t) for k, t in re.findall(r'<li id="(\w+)".*?<span class="pub-t">(.*?)</span>', page)}
+    for path in sorted(glob.glob(os.path.join(folder, '*.html'))):
+        name = os.path.basename(path)
+        if name == OUT:
+            continue
+        old, moved = open(path, encoding='utf-8').read(), {}
+
+        def fix(m):
+            n, title = m[1], m[2]
+            same = [k for k, t in byid.items() if t == norm(title)]
+            if n in same:
+                return m[0]
+            if len(same) > 1:   # a journal and a conference paper can share a title: stay with the same kind
+                same = [k for k in same if k[0] == n[0]]
+            if len(same) != 1:
+                near = difflib.get_close_matches(norm(title), byid.values(), 1, .6)
+                hint = next((f'; closest: {k}' for k, t in byid.items() if near and t == near[0]), '')
+                print(f'WARNING: {name} links {n} "{html.unescape(title)}", which is not in the list{hint}. Fix the link by hand.')
+                return m[0]
+            moved[n] = same[0]
+            return f'<a href="publications.html#{same[0]}" aria-label="{same[0]}: {title}" title="{m[3]}">{same[0]}</a>'
+
+        new = PAPER_LINK.sub(fix, old)
+        plain = len(re.findall(r'publications\.html#[A-Z]+\d', new)) - len(PAPER_LINK.findall(new))
+        if plain:
+            print(f'WARNING: {name} has {plain} paper link(s) without the paper\'s title (aria-label and title), so they cannot be checked.')
+        if moved:
+            new = re.sub(r'Last updated [A-Z][a-z]+ \d{4}', 'Last updated ' + datetime.date.today().strftime('%B %Y'), new)
+            open(path, 'w', encoding='utf-8').write(new)
+            print(f'{name}: paper links renumbered: ' + ', '.join(f'{a} -> {b}' for a, b in moved.items()))
+
+
 def aux_counts(src):
     p = os.path.join(src, 'main.aux')
     if not os.path.exists(p):
@@ -646,6 +689,7 @@ def main(expected=None, src=SRC, out=OUT, mode=''):
             sys.exit('Publication counts differ from the CV (' + msg + '); publications.html not written.')
         print('WARNING: counts differ from cv/main.aux (stale aux?): ' + msg)
     page = render(sections, counts, meta, bibv)
+    sync_links(page, os.path.dirname(out) or '.')
     old = open(out, encoding='utf-8').read() if os.path.exists(out) else ''
     if re.sub(r'Last updated [A-Z][a-z]+ \d{4}', '', old) == re.sub(r'Last updated [A-Z][a-z]+ \d{4}', '', page):
         print(f'{out} already matches the CV.')
