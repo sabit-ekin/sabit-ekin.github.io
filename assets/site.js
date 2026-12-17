@@ -52,46 +52,46 @@
   }, { threshold: .5 });
   steps.forEach(function (li) { io.observe(li); });
 })();
-// By the numbers: each figure counts up from zero as it scrolls into view. The page source keeps the final
-// values (build_cv.py and update_scholar.py edit them there); screen readers read them from a hidden copy.
+
+// Team: why each student has that animal. The avatar is a button; its note opens on hover, keyboard focus, and
+// tap or click, stays while the pointer is on it, and closes with Escape or a tap elsewhere.
 (function () {
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var counters = [];
-  document.querySelectorAll('.stat b').forEach(function (b) {
-    var text = b.textContent, m = /^(\D*)([\d,]+(?:\.\d+)?)(\D*)$/.exec(text);
-    if (!m) return;  // not a single number (the award's year range)
-    var dec = (m[2].split('.')[1] || '').length, to = parseFloat(m[2].replace(/,/g, '')),
-        fmt = { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[2].indexOf(',') >= 0 },
-        sr = document.createElement('span'), shown = document.createElement('span');
-    sr.className = 'sr-only'; sr.textContent = text;
-    shown.setAttribute('aria-hidden', 'true');
-    b.textContent = ''; b.append(sr, shown);
-    b.parentNode.dataset.count = counters.length;
-    counters.push(function (f) { shown.textContent = f < 1 ? m[1] + (to * f).toLocaleString('en-US', fmt) + m[3] : text; });
-    counters[counters.length - 1](0);
-  });
-  function run(set, delay) {
-    var t0 = performance.now() + delay;
-    requestAnimationFrame(function step(now) {
-      var t = Math.min(Math.max((now - t0) / 1200, 0), 1);
-      set(1 - Math.pow(1 - t, 3));  // ease out: fast at first, settling on the value
-      if (t < 1) requestAnimationFrame(step);
-    });
+  var shown = null, timer = 0, bar = document.querySelector('header.nav');
+  function close() {
+    clearTimeout(timer);
+    if (!shown) return;
+    shown.classList.remove('open'); shown.querySelector('.av').setAttribute('aria-expanded', 'false'); shown = null;
   }
-  var io = new IntersectionObserver(function (es) {
-    var n = 0;
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      run(counters[e.target.dataset.count], n++ * 80);
+  function open(li) {
+    clearTimeout(timer);
+    if (shown === li) return;
+    close();
+    var b = li.querySelector('.av'), room = li.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0);
+    li.classList.toggle('below', room < li.querySelector('.why').offsetHeight + 14);
+    li.classList.add('open'); b.setAttribute('aria-expanded', 'true'); shown = li;
+  }
+  document.querySelectorAll('ul.people.current li').forEach(function (li) {
+    var b = li.querySelector('button.av'), why = li.querySelector('.why'), byMouse = false;
+    if (!b || !why) return;
+    [b, why].forEach(function (el) {
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(li); });
+      el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && shown === li) { clearTimeout(timer); timer = setTimeout(close, 200); } });
     });
-  }, { threshold: .5 });
-  document.querySelectorAll('.stat[data-count]').forEach(function (s) { io.observe(s); });
-  window.addEventListener('beforeprint', function () { io.disconnect(); counters.forEach(function (set) { set(1); }); });
+    b.addEventListener('pointerdown', function (e) { byMouse = e.pointerType === 'mouse'; });
+    b.addEventListener('focus', function () { if (b.matches(':focus-visible')) open(li); });
+    b.addEventListener('blur', function () { if (shown === li) close(); });
+    b.addEventListener('click', function () {   // a mouse click keeps the note the hover opened
+      if (shown === li && !byMouse) close(); else open(li);
+      byMouse = false;
+    });
+  });
+  document.addEventListener('pointerdown', function (e) { if (shown && !shown.contains(e.target)) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
 
 // Research banner: AI at the center of a small universe. The research areas orbit as planets (depth-sorted,
-// lit by the core) and send data packets inward; one area at a time is featured, or the one under the pointer.
+// lit by the core) and send data packets inward; one area at a time is featured, or the one under the
+// pointer, or the one held with its button below the picture (or by a tap or click on its planet). A Pause button stops it.
 (function () {
   var fig = document.getElementById('sky'); if (!fig) return;
   var cv = fig.querySelector('canvas'), ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -101,7 +101,7 @@
     { name: 'Internet of Things', sub: 'livestock · soil · LoRa', c: 'iot', f: .78, w: .16, a0: 4.0 },
     { name: 'Space links', sub: 'satellites · lunar RF/optical', c: 'moon', f: .96, w: .11, a0: 5.4 }
   ];
-  var S = {}, W, H, small, stars = [], disk = [], pk = [], waves = [], sph = [], edges = [], flash = 0, feat = 0, featT = 0, tiltS = .5, phiS = 0, ptr = null, t = 0, last = 0, run = false, raf = 0;
+  var S = {}, W, H, small, stars = [], disk = [], pk = [], waves = [], sph = [], edges = [], flash = 0, feat = 0, featT = 0, tiltS = .5, phiS = 0, ptr = null, held = -1, paused = false, planets = [], keys = [], t = 0, last = 0, run = false, raf = 0;
 
   function rgb(c) { var s = document.createElement('span'); s.style.color = c; document.body.appendChild(s); var v = getComputedStyle(s).color.match(/[\d.]+/g); s.remove(); return v.slice(0, 3).map(Number); }
   function colors() { var cs = getComputedStyle(document.documentElement); ['bg', 'gold', 'text', 'muted', 'comms', 'sense', 'iot', 'moon'].forEach(function (n) { S[n] = rgb(cs.getPropertyValue('--sky-' + n).trim()); }); }
@@ -157,8 +157,9 @@
     stars.forEach(function (s) { var x = (s.x * W - px * 30 * s.z + W) % W, y = (s.y * H - py * 20 * s.z + H) % H, k = s.z > .8 ? 1.8 : 1.1; ctx.fillStyle = sc('text', .25 + .6 * s.z * (.6 + .4 * Math.sin(t * 2 + s.tw))); ctx.fillRect(x, y, k, k); });
     // planets
     var pl = AREAS.map(function (p, i) { var a = p.a0 + t * p.w + phiS, rx = RX * p.f, ry = rx * tilt, z = Math.sin(a), k = .8 + .35 * (z + 1) / 2; return { i: i, a: a, x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, z: z, rx: rx, ry: ry, k: k, r: (small ? 13 : 21) * k }; });
+    planets = pl;
     var hov = -1; if (ptr) pl.forEach(function (q) { if (Math.hypot(ptr.x - q.x, ptr.y - q.y) < q.r + 10) hov = q.i; });
-    featT += dt; if (hov >= 0) { feat = hov; featT = 0; } else if (featT > 3.4) { featT = 0; feat = (feat + 1) % 4; }
+    featT += dt; if (hov >= 0) { feat = hov; featT = 0; } else if (held >= 0) { feat = held; featT = 0; } else if (featT > 3.4) { featT = 0; feat = (feat + 1) % 4; }
     // orbits and comet trails
     pl.forEach(function (q) {
       ctx.strokeStyle = sc(q.i === feat ? 'gold' : 'text', q.i === feat ? .32 : .1); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, cy, q.rx, q.ry, 0, 0, 6.283); ctx.stroke();
@@ -203,14 +204,33 @@
   }
 
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') ptr = pos(e); });
-  cv.addEventListener('pointerdown', function (e) { ptr = pos(e); if (!run) draw(0); });
-  cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') ptr = null; });
-  function start() { if (run || still.matches) return; run = true; last = 0; raf = requestAnimationFrame(frame); }
+  function near(p, slack) { var hit = -1, best = 1e9; planets.forEach(function (q) { var d = Math.hypot(p.x - q.x, p.y - q.y); if (d < q.r + slack && d < best) { best = d; hit = q.i; } }); return hit; }
+  function hold(i) {   // feature one area until it is picked again; -1 lets them take turns
+    held = i; keys.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
+    if (!run) draw(0);
+  }
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { ptr = pos(e); cv.style.cursor = near(ptr, 10) < 0 ? '' : 'pointer'; } });
+  cv.addEventListener('pointerleave', function () { ptr = null; });
+  cv.addEventListener('click', function (e) { var i = near(pos(e), 16); hold(i === held ? -1 : i); });
+  function start() { if (run || paused || still.matches) return; run = true; last = 0; raf = requestAnimationFrame(frame); }
   function stop() { run = false; cancelAnimationFrame(raf); }
+  // the controls: one button per area, and Pause
+  var row = document.createElement('div'), pause = document.createElement('button'), seen = false;
+  row.className = 'sky-keys'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Feature a research area in the animation');
+  AREAS.forEach(function (p, i) {
+    var b = document.createElement('button'), s = document.createElement('small');
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--dot', 'var(--sky-' + p.c + ')');
+    b.textContent = p.name + ' '; s.textContent = p.sub; b.appendChild(s);
+    b.addEventListener('click', function () { hold(held === i ? -1 : i); });
+    keys.push(b); row.appendChild(b);
+  });
+  fig.insertBefore(row, fig.querySelector('figcaption'));
+  pause.type = 'button'; pause.className = 'sky-pause'; pause.textContent = 'Pause animation'; pause.hidden = still.matches;
+  pause.addEventListener('click', function () { paused = !paused; pause.textContent = paused ? 'Play animation' : 'Pause animation'; paused ? stop() : start(); });
+  fig.querySelector('figcaption').appendChild(pause);
   colors(); layout(); t = 2; for (var k = 0; k < 40; k++) draw(.05);   // settle into a finished first frame
-  new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }).observe(cv);
-  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+  new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; seen ? start() : stop(); }).observe(cv);
+  document.addEventListener('visibilitychange', function () { document.hidden || !seen ? stop() : start(); });
   var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); if (!run) draw(0); }, 150); });
-  still.addEventListener('change', function () { still.matches ? stop() : start(); });
+  still.addEventListener('change', function () { pause.hidden = still.matches; still.matches || !seen ? stop() : start(); });
 })();

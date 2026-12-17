@@ -69,7 +69,8 @@
   :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"] { color-scheme: dark; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+  :root { --bar: 77px; }  /* height of the sticky top bar */
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 66px); }  /* top bar and section links */
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); }
   a { color: var(--accent); text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
@@ -130,11 +131,23 @@
   .links svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .links a:hover { border-color: var(--maroon); color: var(--maroon); }
 
-  .tools { padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-top: 28px; }
-  .tools ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
-  .tools ul a { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 11px; border-radius: 999px; background: var(--chip); color: var(--text); text-decoration: none; font-size: .82rem; font-weight: 500; }
-  .tools ul a span { color: var(--muted); font-size: .76rem; }
-  .tools ul a:hover { color: var(--maroon); }
+  /* Section links: one line that stays under the top bar while the list scrolls (the current section is marked;
+     it scrolls sideways when the links do not fit) */
+  .secnav { position: sticky; top: var(--bar); z-index: 3; margin: 28px -20px 0; padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .secnav ul { position: relative; display: flex; gap: 5px; list-style: none; margin: 0; padding: 9px 0; overflow-x: auto; scrollbar-width: none; }
+  .secnav ul::-webkit-scrollbar { display: none; }
+  .secnav li { flex: none; }
+  .secnav a { display: inline-flex; gap: 5px; align-items: center; min-height: 32px; padding: 3px 10px; border-radius: 999px; background: var(--chip); border: 1px solid transparent; color: var(--text); text-decoration: none; font-size: .8rem; font-weight: 500; white-space: nowrap; }
+  .secnav a span { color: var(--muted); font-size: .74rem; }
+  .secnav a:hover { color: var(--maroon); border-color: var(--maroon); }
+  .secnav a[aria-current] { color: var(--bg); background: var(--maroon); }
+  .secnav a[aria-current] span { color: inherit; }
+  .secnav a:focus-visible { outline-offset: 1px; border-radius: 999px; }
+  @media (min-width: 801px) { .secnav ul { gap: 4px; } .secnav a { padding: 3px 8px; font-size: .78rem; } .secnav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }  /* all links fit on one line without the counts, which the headings show */
+  @media (max-width: 1039px) { .secnav ul { padding-right: 32px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); } }  /* more links to the right */
+  @media (pointer: coarse) { .secnav a { min-height: 40px; } }
+  @media print { .secnav { position: static; } .secnav ul { flex-wrap: wrap; } }
+  .tools { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
   .search { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
   .search label { font-size: .88rem; font-weight: 500; }
   .search input { flex: 1 1 240px; max-width: 420px; font: 400 .95rem var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
@@ -181,21 +194,23 @@
   .pub-hl { justify-self: start; margin-top: 3px; font-size: .76rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--chip); color: var(--maroon); }
   .pub-note { font-size: .85rem; font-style: italic; color: var(--muted); }
   /* Abstract and Cite buttons, "Free version" link and "Open access" mark under an entry, and the panels the buttons open */
-  .pub-x { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
-  .cite, .abs-btn, .pub-l, .pub-oa { font: 500 .78rem/1.5 var(--sans); padding: 2px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; }
+  .pub-x { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .cite, .abs-btn, .pub-l { box-sizing: border-box; align-items: center; min-height: 36px; padding: 5px 16px; font: 500 .88rem/1.4 var(--sans); border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; }
+  .pub-l { display: inline-flex; }
   .cite, .abs-btn { display: none; cursor: pointer; }
-  .js .cite, .js .abs-btn { display: inline-block; }
+  .js .cite, .js .abs-btn { display: inline-flex; }
   .cite:hover, .abs-btn:hover, .pub-l:hover { border-color: var(--maroon); color: var(--maroon); }
   .cite[aria-expanded="true"], .abs-btn[aria-expanded="true"] { background: var(--chip); border-color: var(--maroon); color: var(--maroon); }
   .cite:focus-visible, .abs-btn:focus-visible, .pub-l:focus-visible, .bib button:focus-visible { outline: 3px solid var(--maroon); outline-offset: 1px; }
   .abs p { margin: 6px 0 2px; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); font-size: .9rem; max-width: 84ch; }  /* the box is on the p: a folded .abs takes no room */
   html:not(.js) .abs { display: block !important; content-visibility: visible !important; }  /* no script: abstracts shown */
-  .pub-oa { border-color: transparent; background: var(--chip); color: var(--muted); }
+  .pub-oa { font: 500 .78rem/1.5 var(--sans); padding: 2px 11px; border-radius: 999px; background: var(--chip); color: var(--muted); }  /* a label, not a control */
   .bib { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .bib pre { margin: 0; padding: 12px 14px 8px; font: 400 .78rem/1.55 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
   .bib-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 0 14px 12px; font-size: .82rem; color: var(--muted); }
-  .bib button { font: 500 .8rem var(--sans); color: var(--text); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  .bib button { min-height: 36px; font: 500 .88rem var(--sans); color: var(--text); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px; cursor: pointer; }
   .bib button:hover { border-color: var(--maroon); color: var(--maroon); }
+  @media (pointer: coarse) { .cite, .abs-btn, .pub-l, .bib button { min-height: 44px; } }
   @media print { .cite, .abs-btn, .bib-bar, .abs[hidden] { display: none !important; } }
   .none { padding: 24px 0; color: var(--muted); }
 
@@ -206,7 +221,8 @@
     .wrap { padding: 0 16px; }
     .brand img { height: 48px; }
     .nav .wrap { height: 64px; }
-    html { scroll-padding-top: 76px; }
+    :root { --bar: 65px; }
+    .secnav { margin-inline: -16px; padding-inline: 16px; }
     .intro { padding-top: 36px; }
     ol.pubs li { padding-left: 0; padding-top: 42px; }
   }
@@ -250,21 +266,22 @@
       </div>
     </div>
 
-    <div class="tools">
-      <nav aria-label="Publication types">
-        <ul>
+    <nav class="secnav" aria-label="Publication types">
+      <ul>
           <li><a href="#jp">In preparation <span>4</span></a></li>
-          <li><a href="#jr">Journals under review <span>10</span></a></li>
+          <li><a href="#jr">Journals in review <span>10</span></a></li>
           <li><a href="#pr">Preprints <span>2</span></a></li>
           <li><a href="#j">Journals <span>52</span></a></li>
-          <li><a href="#cr">Conferences under review <span>8</span></a></li>
+          <li><a href="#cr">Conferences in review <span>8</span></a></li>
           <li><a href="#c">Conferences <span>51</span></a></li>
           <li><a href="#b">Books <span>2</span></a></li>
           <li><a href="#p">Patents <span>8</span></a></li>
           <li><a href="#n">Other papers <span>6</span></a></li>
           <li><a href="#o">Theses &amp; other <span>7</span></a></li>
-        </ul>
-      </nav>
+      </ul>
+    </nav>
+
+    <div class="tools">
       <div class="search" role="search">
         <label for="q">Search</label>
         <input id="q" type="search" placeholder="Title, author, venue, or year" autocomplete="off">
@@ -715,9 +732,26 @@
         s.classList.add('hit'); s.scrollIntoView({ block: 'center' });
       }
     }
-    document.querySelectorAll('.tools nav a').forEach(function (a) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.secnav a')), row = document.querySelector('.secnav ul');
+    links.forEach(function (a) {
       a.addEventListener('click', function () { var s = document.getElementById(a.hash.slice(1)); if (s && s.fold) s.fold.set(true); });
     });
+    // mark the link of the section being read, and keep it in view when the row scrolls sideways
+    var secs = links.map(function (a) { return document.getElementById(a.hash.slice(1)); }), cur = null, queued = false;
+    function spy() {
+      queued = false;
+      var line = row.getBoundingClientRect().bottom + 40, on = null;
+      secs.forEach(function (s, i) { if (!s.hidden && s.getBoundingClientRect().top <= line) on = links[i]; });
+      if (on && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) links.forEach(function (a, i) { if (!secs[i].hidden) on = a; });
+      if (on === cur) return;
+      if (cur) cur.removeAttribute('aria-current');
+      if (on) { on.setAttribute('aria-current', 'true'); row.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - row.clientWidth / 2; }
+      cur = on;
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(spy); } }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    spy();
     window.addEventListener('hashchange', reveal);
     reveal();
   })();

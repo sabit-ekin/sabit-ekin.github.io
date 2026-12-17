@@ -34,7 +34,7 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   (e.g. `entc689/`). They are linked from the Teaching page (`teaching.html`); do not create course folders here.
   ESET 489 (Fall 2027) is the first: repo `sabit-ekin/eset489`, local clone `../eset489`, a public one-page site
   (same tokens and fonts, its own hero animation; facts from the F27 syllabus and the Special Topics form), linked
-  from its Teaching card with a "Course site →" pill (`a.tag.go`).
+  from its Teaching card with an "Open site →" pill (`a.tag.go`).
 
 ## Source of truth
 - Facts (titles, numbers, awards, courses) come from Sabit Ekin's CV, whose LaTeX sources are in `cv/`
@@ -92,12 +92,16 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
 ## Common edits
 - Add a course: copy an `<article class="course">` block in `teaching.html`; link to `<course>/`. Each course has its
   own line icon (inline SVG in the `.ic` chip next to the course code, same style as the Explore cards); give a new course its own.
+  The foot of each current course's card (`.csite`) says whether its site is available: `span.st` "Course site available"
+  with an `a.tag.go` "Open site →" link, or `span.st.none` "No course site yet (coming soon)". Update it when a site goes live.
 - Publications: the home page shows no papers (its Explore card links the full list); old `/#publications` links
   forward to `publications.html`.
 - Full publication list: `publications.html` is generated from `cv/publications.tex` (+ `patents.tex`) by
   `python3 .github/scripts/build_pubs.py` (also run by `build_cv.py`); numbering matches the CV (J52 … J1).
   Never edit it by hand: change the CV and rerun. Impact factors and acceptance rates (`\metric`) are left out.
   It stops on LaTeX it cannot convert; add the macro to `tex()` in the script.
+  The section links (`.secnav`) stay under the top bar while the list scrolls and mark the current section; keep them
+  on one line (counts are hidden there from 801 px; the headings show them).
   Sections and years collapse (a button in each heading; Expand all / Collapse all; search and the section chips
   open what they point to). Collapsed parts use `hidden="until-found"`, so the browser's find still reaches them.
   Each published entry (journals, conferences, books, preprints, other papers, theses) has a Cite button: it shows
@@ -122,7 +126,7 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   only where the site already shows that kind of item. The CV header links to this site as www.sabitekin.com (it forwards here); keep it that way.
 - Research page order: areas, the `#sky` banner, sponsors, selected current and completed projects, then the full
   list of funded projects (`details.allprojects`, open by default).
-  Project cards sit two per row. The funding line (`<em>`) sits in a `.fund` row after the funders' logos
+  Project cards sit two per row; from 900 px down one per row, with the figure beside the text until 640 px. The funding line (`<em>`) sits in a `.fund` row after the funders' logos
   (`.flogos` > `span.fl` > `img alt=""`, the same files as the sponsor tiles in `assets/sponsors/`); funders without a
   logo there (OSU internal grants, industry) get none. Each card ends with a "Related papers:" line (`.cites`) linking papers by CV number
   (`publications.html#J24`: every entry has its number as id, and the page opens its section and year and marks it).
@@ -142,11 +146,12 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
 
 - Research banner: `#sky` canvas at the top of `research.html` ("AI at the center": research areas orbit an AI core).
   Script in `assets/site.js`; colors are the `--sky-*` tokens (always a night sky, both themes); it pauses
-  off screen and shows one still frame under prefers-reduced-motion. Other concepts: `tools/animations/` (local only).
-- Scroll-in effects on the home page (`assets/site.js`; off under prefers-reduced-motion): the Career path cards
-  come in one by one, and the "By the numbers" figures count up from zero. The counters read each final value from
-  the HTML at run time, so the CV and Scholar scripts keep editing `<div class="stat"><b>…</b>` as before;
-  a figure that is not a single number (the award's year range) stays still.
+  off screen and shows one still frame under prefers-reduced-motion. The script adds a button per area under the
+  canvas (keyboard and touch: holds that area featured; a tap or click on a planet does the same) and a Pause
+  button; keep both when changing it. Other concepts: `tools/animations/` (local only).
+- Scroll-in effect on the home page (`assets/site.js`; off under prefers-reduced-motion): the Career path cards
+  come in one by one. The "By the numbers" figures show their final values at once (no count-up): the CV and
+  Scholar scripts edit `<div class="stat"><b>…</b>` in the HTML.
 - Project figures: uniform SVG illustrations in `assets/projects/<name>.svg`, generated by
   `tools/project_figures.py` (shared palette + dark-mode styles, 400×300 viewBox). To add or
   change one, edit that script and run `python3 tools/project_figures.py assets/projects`.
@@ -174,8 +179,9 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   `assets/projects/`, then move `outreach-*.svg` to `assets/outreach/`). Real photos in
   `assets/outreach/photos/`, 800×600 JPEG, < 100 KB each. Avoid close-up photos of young children. Exception: the two "young visitors" photos in the Outreach gallery
   were added with consent (Nov 2026). Wide photos in the gallery use `<figure class="wide">` (8:3, two columns).
-- Students (`team.html`): each current student gets a wireless "spirit animal" avatar (`.av`: an emoji, a hue
-  `--h`, and a `title` explaining the wireless link); alumni are text only. Do not
+- Students (`team.html`): each current student gets a wireless "spirit animal" avatar (`button.av`: an emoji and a hue
+  `--h`, followed by `span.why`, the note explaining the wireless link; the button's `aria-controls` is the note's
+  id, and `assets/site.js` opens it on hover, focus and tap); alumni are text only. Do not
   copy photos from LinkedIn or other sites; only use photos a student has provided.
 - Names: Mostafa Ibrahim (Ph.D. alum and postdoc) also appears as Mostafa Abdelhadi; always use
   "Mostafa Ibrahim" / "M. Ibrahim" in the CV and on the site.
