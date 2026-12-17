@@ -799,7 +799,7 @@ PAGE = '''<!doctype html>
   .menu-btn {{ display: none; align-items: center; gap: 8px; font: 600 .9rem var(--sans); color: var(--maroon); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }}
   .menu-btn::before {{ content: ""; width: 14px; height: 10px; background: linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 50%/100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat; }}
   header.nav.open .menu-btn::before {{ background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 44% 56%, transparent 56%); height: 14px; }}
-  @media (max-width: 800px) {{
+  @media (max-width: 930px) {{
     .nav ul {{ display: none; }}
     .menu-btn {{ display: inline-flex; }}
     header.nav.open ul {{ display: flex; flex-direction: column; gap: 0; position: absolute; top: 70px; left: 16px; right: 16px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.12); max-height: calc(100vh - 80px); overflow-y: auto; }}

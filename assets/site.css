@@ -264,8 +264,9 @@ h3.sub2 { margin-top: 20px; }
 .sim-tog i { width: 10px; height: 10px; border: 2px solid var(--muted); border-radius: 50%; }
 .sim-tog[aria-pressed="true"].ris i { background: var(--sim-ris); border-color: var(--sim-ris); }
 .sim-tog[aria-pressed="true"].mra i { background: var(--sim-mra); border-color: var(--sim-mra); }
+.sim-tog.own[aria-pressed="true"] i { background: var(--dot); border-color: var(--dot); }   /* other projects' simulations (assets/sim-kit.js) */
 .sim-tog[aria-pressed="false"] { background: none; color: var(--muted); }
-.sim-read { margin: 0 0 0 auto; text-align: right; line-height: 1.2; white-space: nowrap; }
+.sim-read { flex: 1 0 auto; margin: 0 0 0 auto; text-align: right; line-height: 1.2; white-space: nowrap; }
 .sim-read b { display: block; font-size: .95rem; font-variant-numeric: tabular-nums; }
 .sim-read.low b { color: var(--sim-bad); }
 .project .sim-read span { font-size: .68rem; line-height: 1.2; }
@@ -418,8 +419,8 @@ footer .sig img { display: block; width: 320px; max-width: 100%; height: auto; }
   .projects:not(.four) .pfig { flex: 0 0 42%; margin: 16px 0 16px 16px; border: 1px solid var(--line); border-radius: 10px; }
   .projects:not(.four) .pbody { flex: 1; padding: 16px 18px; }
 }
-/* below 800 px the nav (plus the theme button) no longer fits: use the Menu button */
-@media (max-width: 800px) {
+/* below 930 px the nav (plus the theme button) no longer fits: use the Menu button */
+@media (max-width: 930px) {
   .nav ul { display: none; }
   .menu-btn { display: inline-flex; }
   header.nav.open ul { display: flex; flex-direction: column; gap: 0; position: absolute; top: 70px; left: 16px; right: 16px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 30px rgba(0,0,0,.12); max-height: calc(100vh - 80px); overflow-y: auto; }
