@@ -249,6 +249,29 @@ h3.sub2 { margin-top: 20px; }
 .project { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .pfig { margin: 0; aspect-ratio: 4 / 3; position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
 .pfig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* FORMULA3 simulation in the project card (assets/formula3-sim.js): canvas, then a bar with its controls */
+.pfig.sim { container-type: inline-size; --sim-out: #b9c1cf; --sim-floor: #f1eae1; --sim-grid: rgba(60,40,30,.05); --sim-wall: #d9c9b8; --sim-edge: #6d5f54; --sim-desk: #b7c2b6; --sim-text: #3b332e; --sim-dim: #6a5f57; --sim-halo: rgba(246,240,232,.92); --sim-los: #b97a00; --sim-ris: #14706f; --sim-mra: #8a2f4a; --sim-bad: #c0362c; --sim-hair: #5b4038; --sim-body: #8fa394; --sim-user: #4f7f93; --sim-ap: #6b2138; --sim-off: #a99e94; --sim-shade: rgba(50,35,25,.16); display: flex; flex-direction: column; background: var(--sim-out); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pfig.sim { --sim-out: #23272e; --sim-floor: #2d2825; --sim-grid: rgba(255,255,255,.04); --sim-wall: #54493f; --sim-edge: #b3a99f; --sim-desk: #434b45; --sim-text: #ece7e2; --sim-dim: #b3a99f; --sim-halo: rgba(35,30,28,.92); --sim-los: #f0b94a; --sim-ris: #5cc4be; --sim-mra: #ea94ab; --sim-bad: #ff8a7a; --sim-hair: #1d1614; --sim-body: #7f9486; --sim-user: #6fa6bd; --sim-ap: #a34460; --sim-off: #6f655d; --sim-shade: rgba(0,0,0,.35); } }
+:root[data-theme="dark"] .pfig.sim { --sim-out: #23272e; --sim-floor: #2d2825; --sim-grid: rgba(255,255,255,.04); --sim-wall: #54493f; --sim-edge: #b3a99f; --sim-desk: #434b45; --sim-text: #ece7e2; --sim-dim: #b3a99f; --sim-halo: rgba(35,30,28,.92); --sim-los: #f0b94a; --sim-ris: #5cc4be; --sim-mra: #ea94ab; --sim-bad: #ff8a7a; --sim-hair: #1d1614; --sim-body: #7f9486; --sim-user: #6fa6bd; --sim-ap: #a34460; --sim-off: #6f655d; --sim-shade: rgba(0,0,0,.35); }
+.pfig.sim > img { display: none; }
+.pfig.sim canvas { display: block; width: 100%; }
+.simbar { order: 2; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px; background: var(--surface); border-top: 1px solid var(--line); }
+.simbar button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); color: var(--text); font: 600 .76rem/1 var(--sans); cursor: pointer; }
+.simbar button:hover { border-color: var(--maroon); }
+.simbar button:focus-visible { outline-offset: 1px; border-radius: 999px; }
+.simbar .sim-play { width: 30px; padding: 0; justify-content: center; color: var(--maroon); }
+.simbar .sim-play svg { width: 16px; height: 16px; }
+.sim-tog i { width: 10px; height: 10px; border: 2px solid var(--muted); border-radius: 50%; }
+.sim-tog[aria-pressed="true"].ris i { background: var(--sim-ris); border-color: var(--sim-ris); }
+.sim-tog[aria-pressed="true"].mra i { background: var(--sim-mra); border-color: var(--sim-mra); }
+.sim-tog[aria-pressed="false"] { background: none; color: var(--muted); }
+.sim-read { margin: 0 0 0 auto; text-align: right; line-height: 1.2; white-space: nowrap; }
+.sim-read b { display: block; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.sim-read.low b { color: var(--sim-bad); }
+.project .sim-read span { font-size: .68rem; line-height: 1.2; }
+.sim-read i { font-style: normal; }
+@container (max-width: 380px) { .sim-read i { display: none; } }
+@media (pointer: coarse) { .simbar button { height: 36px; } .simbar .sim-play { width: 36px; } }
 .pbody { display: grid; gap: 4px; padding: 14px 16px 16px; align-content: start; min-width: 0; }
 .project b { font-weight: 600; }
 .project span { color: var(--muted); font-size: .9rem; line-height: 1.5; }
@@ -388,7 +411,8 @@ footer .sig img { display: block; width: 320px; max-width: 100%; height: auto; }
   .stats { grid-template-columns: repeat(2, 1fr); }
 }
 /* Project cards: one per row from 900 px down, with the figure beside the text while there is room for both */
-@media (max-width: 900px) { .projects { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .projects { grid-template-columns: 1fr; } .pfig.sim { aspect-ratio: 1 / .93; } }
+@media (max-width: 360px), (min-width: 641px) and (max-width: 845px) { .pfig.sim { aspect-ratio: 1 / 1.2; } }   /* its controls take two rows here */
 @media (min-width: 641px) and (max-width: 900px) {
   .projects:not(.four) .project { flex-direction: row; align-items: flex-start; }
   .projects:not(.four) .pfig { flex: 0 0 42%; margin: 16px 0 16px 16px; border: 1px solid var(--line); border-radius: 10px; }
