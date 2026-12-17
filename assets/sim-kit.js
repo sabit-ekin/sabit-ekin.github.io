@@ -23,6 +23,35 @@
 // On `s`: ctx, w, h, t, on, C, u (a unit for sizes: 1 at 440 px wide), small (w < 330), still (reduced motion), and the
 // helpers below. The kit does the rest: pause button, looping, running only in view, sharp canvas, light/dark, reduced motion.
 // Without scripts, or if a file fails, the card keeps its still image.
+
+// One loop draws every simulation in view (FORMULA3's too, see formula3-sim.js): at most about 60 times a second, also on
+// 120 Hz screens. It watches the time it takes; on a computer that cannot keep up it draws each card about 30 times a
+// second, taking turns (level 1), and then also less finely (level 2). banner.js and site.js follow window.animGap.
+window.animLoop = (function () {
+  var runs = [], raf = 0, last = 0, no = 0, every = 1, gaps = [], busy = 0, slow = 0, need = 45, probe = 0, me = { level: 0, changed: [] };
+  function judge() {
+    var mean = gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length, usual = gaps.slice().sort(function (a, b) { return a - b; })[gaps.length >> 2];
+    var bad = mean > usual * 1.35 || busy / gaps.length > 9 || mean > 45; gaps = []; busy = 0;
+    // a steady 30 a second is either a computer that is too slow or a browser saving battery: draw half as often for a
+    // moment; if the frames then come faster, it was the drawing
+    if (probe === 1) { probe = 2; need = 45; if (usual < 25) { bad = true; slow = 1; } }
+    else if (usual > 25 && !probe) { probe = 1; need = 12; every = 2; return; }
+    slow = bad ? slow + 1 : 0;
+    if (slow > 1 && me.level < 2) { me.level++; slow = 0; window.animGap = 30; if (me.level === 2) me.changed.forEach(function (f) { f(); }); }
+    every = Math.max(1, Math.round((me.level ? 33 : 16) / usual));
+  }
+  function tick(now) {
+    raf = 0; no++; if (last && now - last < 250) gaps.push(now - last); last = now;
+    var t = performance.now(); runs.slice().forEach(function (f, i) { if ((no + i) % every === 0) f(now); }); busy += performance.now() - t;
+    if (gaps.length >= need) judge();
+    ask();
+  }
+  function ask() { if (!raf && runs.length) raf = requestAnimationFrame(tick); else if (!runs.length) last = 0; }
+  me.add = function (f) { if (runs.indexOf(f) < 0) runs.push(f); gaps = []; busy = 0; slow = 0; ask(); };   // a card starting up is no sign of a slow computer
+  me.remove = function (f) { runs = runs.filter(function (g) { return g !== f; }); };
+  me.dpr = function () { return Math.min(devicePixelRatio || 1, me.level === 2 ? 1.5 : 2); };
+  return me;
+})();
 (function () {
   var figs = {}, DT = .02, mqStill = matchMedia('(prefers-reduced-motion: reduce)'), mqDark = matchMedia('(prefers-color-scheme: dark)');
   if (!window.ResizeObserver || !('IntersectionObserver' in window)) return;
@@ -46,7 +75,7 @@
   window.ProjectSim = function (name, def) {
     var fig = figs[name]; if (!fig || fig.classList.contains('sim')) return;
     var cv = el('canvas'), ctx = cv.getContext('2d'), bar = el('div', 'simbar'), play = el('button', 'sim-play'), read = el('p', 'sim-read', '<b></b><span></span>');
-    var playing = !mqStill.matches, visible = false, raf = 0, last = 0, acc = 0, shown = 0, dots = [];
+    var playing = !mqStill.matches, visible = false, going = false, last = 0, acc = 0, shown = 0, dots = [];
     var s = { ctx: ctx, w: 0, h: 0, u: 1, t: 0, on: {}, C: {}, small: false, still: mqStill.matches };
 
     // ---- helpers for the drawings ----
@@ -95,7 +124,7 @@
       dots.forEach(function (d) { d[0].style.setProperty('--dot', s.C[d[1].color] || 'currentColor'); });
     }
     function layout() {
-      var d = Math.min(devicePixelRatio || 1, 2), w = fig.clientWidth, h = fig.clientHeight - bar.offsetHeight;
+      var d = animLoop.dpr(), w = fig.clientWidth, h = fig.clientHeight - bar.offsetHeight;
       if (w < 50 || h < 50) return;
       s.w = w; s.h = h; s.u = w / 440; s.small = w < 330;
       cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -114,16 +143,16 @@
     function reset(t) { s.t = 0; if (def.init) def.init(s); if (def.step) while (s.t < t) { def.step(s, DT); s.t += DT; } else s.t = t; }
     function advance() { if (s.t + DT >= def.duration) { reset(0); return; } if (def.step) def.step(s, DT); s.t += DT; }
     function frame(now) {
-      raf = 0; var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; acc += dt * (def.speed || 1);
+      var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; acc += dt * (def.speed || 1);
       while (acc >= DT) { acc -= DT; advance(); }
       var fade = .4 * (def.speed || 1); cv.style.opacity = s.clamp(Math.min((s.t + .02) / fade, (def.duration - s.t) / fade), 0, 1);
-      var t = s.t; s.t = t + acc; draw(); s.t = t; kick();   // acc: time not yet stepped, so that slow simulations move smoothly too
+      var t = s.t; s.t = t + acc; draw(); s.t = t;   // acc: time not yet stepped, so that slow simulations move smoothly too
     }
-    function kick() { if (!raf && playing && visible && !document.hidden) raf = requestAnimationFrame(frame); else if (!raf) last = 0; }
+    function kick() { var go = playing && visible && !document.hidden; if (go !== going) { going = go; last = 0; animLoop[go ? 'add' : 'remove'](frame); } }
     function setPlay(p) {
       playing = p; play.setAttribute('aria-label', (p ? 'Pause' : 'Play') + ' the simulation');
       play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (p ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5v14l11-7z"/>') + '</svg>';
-      if (p) kick(); else if (raf) { cancelAnimationFrame(raf); raf = 0; last = 0; }
+      kick();
     }
     play.addEventListener('click', function () { setPlay(!playing); });
     function refresh() { colors(); draw(true); }
@@ -131,6 +160,7 @@
     colors(); reset((s.still && def.still != null ? def.still : def.start) || 0);
     var r0 = def.read ? def.read(s) : {}; read.firstChild.textContent = r0.value || ''; read.lastChild.textContent = r0.note || '';
     fig.append(cv, bar); fig.classList.add('sim'); setPlay(playing);
+    animLoop.changed.push(function () { layout(); draw(true); });
     var sized = new ResizeObserver(function () { layout(); draw(true); }); sized.observe(fig); sized.observe(bar);
     new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; last = 0; kick(); }).observe(fig);   // only the cards in view run
     document.addEventListener('visibilitychange', function () { last = 0; kick(); });

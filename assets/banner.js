@@ -99,7 +99,8 @@ function start() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = C.line; ctx.fillRect(0, H - 1, W, 1);
   }
-  function loop() { raf = 0; frame(); schedule(); }
+  var drawn = 0;
+  function loop(now) { raf = 0; if (now - drawn > (window.animGap || 12)) { drawn = now; frame(); } schedule(); }   // not more than about 60 times a second
   function schedule() { if (!raf && visible && !document.hidden && !reduce.matches) raf = requestAnimationFrame(loop); }
 
   colors();

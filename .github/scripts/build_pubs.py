@@ -1147,7 +1147,7 @@ PAGE = '''<!doctype html>
     }});
   }})();
 </script>
-<script src="assets/banner.js?v=8"></script>
+<script src="assets/banner.js?v=9"></script>
 </body>
 </html>
 '''

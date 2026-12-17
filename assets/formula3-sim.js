@@ -123,7 +123,7 @@
   function setPlay(p) {
     playing = p; play.setAttribute('aria-label', p ? 'Pause the simulation' : 'Play the simulation');
     play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (p ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5v14l11-7z"/>') + '</svg>';
-    if (p) kick();
+    kick();
   }
   play.addEventListener('click', function () { setPlay(!playing); });
   function summary() { var s = runs[key()].below; read.lastChild.innerHTML = 'below 2 Gbps: ' + (s >= 10 ? s.toFixed(0) : s.toFixed(1)) + ' s<i> of 2 min</i>'; }
@@ -136,7 +136,7 @@
   }
   function X(x) { return ox + x * sc; } function Y(y) { return oy + y * sc; }
   function layout() {
-    var d = Math.min(devicePixelRatio || 1, 2);
+    var d = animLoop.dpr();
     cw = fig.clientWidth; ch = fig.clientHeight - bar.offsetHeight;
     cv.style.height = ch + 'px'; cv.width = Math.round(cw * d); cv.height = Math.round(ch * d); ctx.setTransform(d, 0, 0, d, 0, 0);
     strip = 24; roomH = ch - strip - 24; sc = Math.min(roomH / H, (cw - 24) / W); ox = (cw - sc * W) / 2; oy = 9;
@@ -171,8 +171,11 @@
     ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.arc(-sc * .02, -sc * .04, sc * .07, 0, 6.283); ctx.fill();
     ctx.restore();
   }
-  function draw() {
-    var u = world.user, e = world.link(on.ris, on.mra), i, met = e.rate >= TARGET;
+  // what never moves (the room, and the strip with the whole run), drawn once per size, theme and setting
+  var base = document.createElement('canvas'), baseKey = '';
+  function backdrop() {
+    var id = [cv.width, cv.height, C.out, C.floor, key()].join(), real = ctx, i; if (id === baseKey) return base;
+    baseKey = id; base.width = cv.width; base.height = cv.height; ctx = base.getContext('2d'); ctx.setTransform(cv.width / cw, 0, 0, cv.height / ch, 0, 0);
     ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = C.out; ctx.fillRect(0, 0, cw, ch);
     // room
     ctx.save(); ctx.shadowColor = C.shade; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; ctx.fillStyle = C.wall; rr(X(-.12), Y(-.12), sc * (W + .24), sc * (H + .24), 7); ctx.fill(); ctx.restore();
@@ -184,6 +187,15 @@
       ctx.fillStyle = C.shade; rr(X(d[0] + .05), Y(d[1] + .09), sc * d[2], sc * d[3], sc * .1); ctx.fill();
       ctx.fillStyle = C.desk; rr(X(d[0]), Y(d[1]), sc * d[2], sc * d[3], sc * .1); ctx.fill();
     });
+    var run = runs[key()].rate, x0 = ox, x1 = ox + sc * W, yb = ch - 7, yt = yb - strip + 6, n = Math.round(x1 - x0), y = function (v) { return yb - (yb - yt) * Math.min(v, 5) / 5; };
+    ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = C.floor; rr(x0 - 4, yt - 4, n + 8, yb - yt + 8, 4); ctx.fill(); ctx.restore();
+    ctx.fillStyle = C.bad; for (i = 0; i < N; i++) if (run[i] < TARGET) ctx.fillRect(x0 + i / N * n, yt - 1, n / N + .7, yb - yt + 2);
+    ctx.globalAlpha = .35; ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.beginPath(); for (i = 0; i < N; i += 6) ctx[i ? 'lineTo' : 'moveTo'](x0 + i / N * n, y(run[i])); ctx.stroke();
+    ctx = real; return base;
+  }
+  function draw() {
+    var u = world.user, e = world.link(on.ris, on.mra), i, met = e.rate >= TARGET;
+    ctx.clearRect(0, 0, cw, ch); ctx.drawImage(backdrop(), 0, 0, cw, ch);
 
     // routes: direct (faded behind whoever stands in it), over the tiles, over the reflectors
     var ang = Math.atan2(u.y - AP.y, u.x - AP.x), len = hyp(AP, u), first = null;
@@ -211,7 +223,8 @@
     // tiles, reflectors, access point
     world.tiles.forEach(function (t, i) {
       var w = sc * 7.5 / 17 * .78, h = Math.max(5, sc * .2), hot = on.ris && world.best.indexOf(i) >= 0;
-      ctx.save(); ctx.globalAlpha = on.ris ? (hot ? 1 : t.blocked ? .18 : .45) : 1; ctx.fillStyle = on.ris ? C.ris : C.off; if (hot) { ctx.shadowColor = C.ris; ctx.shadowBlur = 8; }
+      ctx.save(); ctx.globalAlpha = on.ris ? (hot ? 1 : t.blocked ? .18 : .45) : 1; ctx.fillStyle = on.ris ? C.ris : C.off;
+      if (hot) { ctx.globalAlpha = .22; rr(X(t.x) - w / 2 - 3, Y(t.y) - h / 2 - 3, w + 6, h + 6, 4); ctx.fill(); ctx.globalAlpha = 1; }
       rr(X(t.x) - w / 2, Y(t.y) - h / 2, w, h, 1.5); ctx.fill(); ctx.restore();
     });
     world.panels.forEach(function (pn) {
@@ -241,9 +254,7 @@
 
     // strip: throughput over the two minutes, with the time below 2 Gbps marked
     var run = runs[key()].rate, x0 = ox, x1 = ox + sc * W, yb = ch - 7, yt = yb - strip + 6, n = Math.round(x1 - x0), y = function (v) { return yb - (yb - yt) * Math.min(v, 5) / 5; };
-    ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = C.floor; rr(x0 - 4, yt - 4, n + 8, yb - yt + 8, 4); ctx.fill(); ctx.restore();
-    ctx.fillStyle = C.bad; for (i = 0; i < N; i++) if (run[i] < TARGET) ctx.fillRect(x0 + i / N * n, yt - 1, n / N + .7, yb - yt + 2);
-    [[0, N, .35], [0, k, 1]].forEach(function (p) {
+    [[0, k, 1]].forEach(function (p) {
       ctx.save(); ctx.globalAlpha = p[2]; ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.beginPath();
       for (i = p[0]; i < p[1]; i += 6) ctx[i ? 'lineTo' : 'moveTo'](x0 + i / N * n, y(run[i])); ctx.stroke(); ctx.restore();
     });
@@ -260,17 +271,18 @@
   function advance() { if (k >= N) { world = makeWorld(); k = 0; } world.step(); k++; }
 
   // ---- Running: twice real time, so people walk at a natural pace ----
-  var raf = 0, last = 0, acc = 0;
+  var going = false, last = 0, acc = 0;
   function frame(now) {
-    raf = 0; var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; acc += dt * 2;
+    var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; acc += dt * 2;
     while (acc >= DT) { acc -= DT; advance(); }
     var e = world.link(on.ris, on.mra);
     ['ris', 'mra'].forEach(function (n) { glow[n] += (Math.sqrt(e[n] / e.all) - glow[n]) * Math.min(1, dt * 8); });
     phase = (phase + dt * (.3 + e.rate / 3)) % 1;
     cv.style.opacity = Math.max(0, Math.min(1, k / 20, (N - k) / 20));   // the scenario loops: a short fade hides the jump
-    draw(); kick();
+    draw();
   }
-  function kick() { if (!raf && playing && visible && !document.hidden) raf = requestAnimationFrame(frame); else if (!raf) last = 0; }
+  function kick() { var go = playing && visible && !document.hidden; if (go !== going) { going = go; last = 0; animLoop[go ? 'add' : 'remove'](frame); } }   // the shared loop, see sim-kit.js
+  animLoop.changed.push(function () { layout(); draw(); });
   function refresh() { colors(); draw(); }
   for (var i = still ? 740 : 620; i--;) advance();   // start just before someone blocks the link (paused: while they do)
   colors(); setPlay(playing); summary();

@@ -59,6 +59,8 @@
   }
   function heat(v) { var S = [[9, 18, 38], [62, 30, 112], [186, 48, 98], [248, 146, 62], [255, 244, 190]], f = Math.min(3.999, v * 4), i = f | 0; f -= i; return S[i].map(function (a, j) { return a + (S[i + 1][j] - a) * f; }); }
 
+  var HEAT = []; for (var h0 = 0; h0 < 256; h0++) HEAT.push(heat(Math.pow(h0 / 255, .85)));   // colors, ready made
+
   // everything that happens, as a function of the time and the two switches
   function now(s) {
     var t = s.t, o = { p: s.on.radar ? s.clamp((t - T0) / (T1 - T0), 0, 1) : 0, lift: 0, fall: -1, frayed: 0, strands: [] };
@@ -70,7 +72,7 @@
     return o;
   }
 
-  var pic = document.createElement('canvas'), pc, px, was; pic.width = NX; pic.height = NY; pc = pic.getContext('2d'); px = pc.createImageData(NX, NY);
+  var pic = document.createElement('canvas'), pc, px, was, painted; pic.width = NX; pic.height = NY; pc = pic.getContext('2d'); px = pc.createImageData(NX, NY);
   function key(s) { return s.on.radar + ' ' + s.on.defect; }
 
   ProjectSim('offshore', {
@@ -151,8 +153,13 @@
       s.box(ix, S0, cw, H, 4, 'rgb(9,18,38)');
       if (o.p > 0) {
         var kind = s.on.defect ? 'broken' : 'sound', fk = s.clamp(o.p * STAGES - 1, 0, STAGES - 1), k = Math.floor(fk), A = scan(s, kind, k), B = scan(s, kind, Math.min(STAGES - 1, k + 1)), F = fk - k, D = px.data;
-        for (i = 0; i < NX * NY; i++) { var col = heat(Math.pow(A[i] / A.top * (1 - F) + B[i] / B.top * F, .85)); D[4 * i] = col[0]; D[4 * i + 1] = col[1]; D[4 * i + 2] = col[2]; D[4 * i + 3] = 255; }
-        pc.putImageData(px, 0, 0); g.save(); g.globalAlpha = s.ramp(o.p, 0, .06); g.beginPath(); g.roundRect(ix, S0, cw, H, 4); g.clip(); g.imageSmoothingEnabled = true; g.drawImage(pic, 4, 0, NX - 8, NY, ix, S0, cw, H); g.restore();
+        F = Math.round(F * 12) / 12; var id = kind + k + ' ' + F;
+        if (id !== painted) {
+          painted = id; var fa = (1 - F) / A.top * 255, fb = F / B.top * 255;
+          for (i = 0; i < NX * NY; i++) { var col = HEAT[Math.min(255, A[i] * fa + B[i] * fb) | 0]; D[4 * i] = col[0]; D[4 * i + 1] = col[1]; D[4 * i + 2] = col[2]; D[4 * i + 3] = 255; }
+          pc.putImageData(px, 0, 0);
+        }
+        g.save(); g.globalAlpha = s.ramp(o.p, 0, .06); g.beginPath(); g.roundRect(ix, S0, cw, H, 4); g.clip(); g.imageSmoothingEnabled = true; g.drawImage(pic, 4, 0, NX - 8, NY, ix, S0, cw, H); g.restore();
         if (beamOn) { var sy = s.clamp(ry, S0, S1); s.line([[dx + 22 * q, ry], [X, sy]], C.beam, 1.2, [3, 4]); s.line([[ix, sy], [ix + cw, sy]], C.beam, 1.6); }
       } else s.text(s.on.radar ? 'ready' : 'off', ix + cw / 2, S0 + H / 2, C.soft, { align: 'center' });
       // twin: each strand is open until seen, then solid (as expected) or split (broken)

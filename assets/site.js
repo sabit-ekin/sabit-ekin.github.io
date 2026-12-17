@@ -143,6 +143,7 @@
   function sat(x, y, s, a) { ctx.fillStyle = sc('gold', a); ctx.fillRect(x - 11 * s, y - 2 * s, 8 * s, 4 * s); ctx.fillRect(x + 3 * s, y - 2 * s, 8 * s, 4 * s); ctx.fillStyle = sc('text', a); ctx.fillRect(x - 3 * s, y - 3 * s, 6 * s, 6 * s); }
 
   function frame(now) {
+    if (run && last && now - last < (window.animGap || 12)) { raf = requestAnimationFrame(frame); return; }   // not more than about 60 times a second
     var dt = Math.min(.05, (now - (last || now)) / 1000); last = now; t += dt; draw(dt);
     if (run) raf = requestAnimationFrame(frame);
   }
