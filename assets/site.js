@@ -53,6 +53,51 @@
   steps.forEach(function (li) { io.observe(li); });
 })();
 
+// By the numbers: each figure counts up quickly (0.9 s) once its card is well in view. The page source keeps the
+// final values (build_cv.py and update_scholar.py edit them there); screen readers read them from a hidden copy.
+// A timer puts every figure on its final value at the end even when the browser holds back animation frames
+// (background tab, busy page), so no figure is ever left part-way. Off under prefers-reduced-motion.
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var DUR = 900, sets = [];
+  document.querySelectorAll('.stat b').forEach(function (b) {
+    var text = b.textContent, m = /^(\D*)([\d,]+(?:\.\d+)?)(\D*)$/.exec(text);
+    if (!m) return;  // not a single number (the award's year range)
+    var dec = (m[2].split('.')[1] || '').length, to = parseFloat(m[2].replace(/,/g, '')),
+        fmt = { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[2].indexOf(',') >= 0 },
+        sr = document.createElement('span'), shown = document.createElement('span');
+    sr.className = 'sr-only'; sr.textContent = text;
+    shown.setAttribute('aria-hidden', 'true');
+    shown.style.fontVariantNumeric = 'tabular-nums';  // digits keep their width while counting
+    b.textContent = ''; b.append(sr, shown);
+    b.parentNode.dataset.count = sets.length;
+    sets.push(function (f) { shown.textContent = f < 1 ? m[1] + (to * f).toLocaleString('en-US', fmt) + m[3] : text; });
+    sets[sets.length - 1](0);
+  });
+  if (!sets.length) return;
+  function run(set, delay) {
+    var t0 = performance.now() + delay, done = false;
+    function finish() { if (!done) { done = true; set(1); } }
+    setTimeout(finish, delay + DUR + 50);
+    requestAnimationFrame(function step(now) {
+      if (done) return;
+      var t = Math.min(Math.max((now - t0) / DUR, 0), 1);
+      if (t >= 1) return finish();
+      set(1 - Math.pow(1 - t, 3));  // ease out: fast at first, settling on the value
+      requestAnimationFrame(step);
+    });
+  }
+  var io = new IntersectionObserver(function (es) {
+    var n = 0;
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      run(sets[e.target.dataset.count], n++ * 70);
+    });
+  }, { threshold: .6 });
+  document.querySelectorAll('.stat[data-count]').forEach(function (s) { io.observe(s); });
+})();
+
 // Team: why each student has that animal. The avatar is a button; its note opens on hover, keyboard focus, and
 // tap or click, stays while the pointer is on it, and closes with Escape or a tap elsewhere.
 (function () {

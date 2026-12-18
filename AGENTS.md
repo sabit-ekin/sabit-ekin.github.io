@@ -152,8 +152,10 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   canvas (keyboard and touch: holds that area featured; a tap or click on a planet does the same) and a Pause
   button; keep both when changing it. Other concepts: `tools/animations/` (local only).
 - Scroll-in effect on the home page (`assets/site.js`; off under prefers-reduced-motion): the Career path cards
-  come in one by one. The "By the numbers" figures show their final values at once (no count-up): the CV and
-  Scholar scripts edit `<div class="stat"><b>…</b>` in the HTML.
+  come in one by one, and the "By the numbers" figures count up quickly (0.9 s) once their card is well in view; a
+  timer puts each on its final value even when the browser holds back frames, so none is left part-way. The final
+  values stay in the HTML (screen readers read them from a hidden copy): the CV and Scholar scripts edit
+  `<div class="stat"><b>…</b>` there.
 - FORMULA3 simulation: the FORMULA3 card on `research.html` (`figure.pfig[data-sim="formula3"]`) runs a small looping
   simulation, `assets/formula3-sim.js` (bump its `?v=` there when you change it): people block a 15 GHz link in a room
   seen from above, with RIS and Reflectors switches and a Pause button. The room, scenario (seed 210) and link model are
