@@ -244,7 +244,7 @@ address { font-style: normal; }
 
 h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.45rem; color: var(--maroon); margin: 36px 0 14px; }
 h3.sub2 { margin-top: 20px; }
-.projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 36px; }
+.projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 56px 36px; }
 .projects.four { grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .project { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .pfig { margin: 0; aspect-ratio: 4 / 3; position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -442,7 +442,7 @@ footer .sig img { display: block; width: 320px; max-width: 100%; height: auto; }
   .areas > img.hub { grid-area: 3 / 1; justify-self: center; transform: translateY(calc(-50% - 13px)); }
   .card.area .afig { width: 64px; height: 64px; border-radius: 14px; }
   .projects, .projects.four, .gallery { grid-template-columns: 1fr; }
-  .projects:not(.four) { gap: 28px; }
+  .projects:not(.four) { gap: 36px; }
   .gallery figure.wide { grid-column: auto; }
   ul.people.alumni { columns: 1; }
   .courses.past, .path, ul.people.current { grid-template-columns: 1fr; }
