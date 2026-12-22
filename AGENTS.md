@@ -118,7 +118,7 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
 - CV: the LaTeX sources are in `cv/` (main document `cv/main.tex`; layout in `cvstyle.sty`; papers in
   `publications.tex`; grants in `funding.tex`; how-to in `cv/README.txt`). `cv/` is its own private repo
   (`sabit-ekin/cv`), ignored by this site's repo: commit and push CV edits there, never here. It is no longer
-  linked to Overleaf. `cv_tees.tex`, `main_nai.tex`, `main-old.tex` are nomination/old variants.
+  linked to Overleaf. It is set in Charter (XCharter, since Dec 2026; before that EB Garamond), and entries never split across pages. `cv_tees.tex`, `main_nai.tex`, `main-old.tex` are nomination/old variants.
   When the CV changes, update the site in the same session (`/cv` skill, `.claude/skills/cv/`, local):
   `python3 .github/scripts/build_cv.py` builds the PDF into `assets/Sabit_Ekin_CV.pdf` (linked from the hero's
   "CV (PDF)" button) and updates the CV-computed numbers on the page (articles, funding, students, patents,
