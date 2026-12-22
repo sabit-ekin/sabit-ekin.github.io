@@ -130,7 +130,7 @@
       // names, and what the monitor says about the spot
       var ly = gh - S * .55 - 4, tx = X(WEAK), say = ['', 'weak spot', 'repairing', 'repaired'][on || flag > 1 ? flag : 0];
       s.text('bridge', X(s.small ? 3 : 3.2), ly, s.dark ? C.text : '#0f2c38', { align: 'center' });
-      c.font = '700 11px Inter, system-ui, sans-serif'; var tw = c.measureText(say).width + 28, bx = Math.min(tx - tw / 2, jx - tw - 3), yb2 = ly - 10, tone = [0, C.hot, C.warm, C.good][flag];
+      c.font = '700 11px "Noto Sans", system-ui, sans-serif'; var tw = c.measureText(say).width + 28, bx = Math.min(tx - tw / 2, jx - tw - 3), yb2 = ly - 10, tone = [0, C.hot, C.warm, C.good][flag];
       if (!say || bx > 100) s.text('embankment', say ? (bx + 14) / 2 : jx * .42, ly, C.onsoil, { align: 'center' });
       if (say) {
         s.shape([[tx - 5, yb2 + 1], [tx + 5, yb2 + 1], [tx, yb2 - 7]], C.panel); s.box(bx, yb2, tw, 20, 10, C.panel); s.dot(bx + 11, yb2 + 10, 6.5, tone);

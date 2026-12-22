@@ -162,7 +162,7 @@
     },
     read: function (s) {
       var r = !s.on.lamp ? ['no light', 'lamp is off', true] : !state ? ['wait…', 'counting'] : state.name === 2 ? ['pause', 'for ' + Math.round(state.hold) + ' s'] : [String(Math.round(state.rate)), 'breaths / min'];
-      s.ctx.font = '400 10.9px Inter, system-ui, sans-serif'; while (s.ctx.measureText(r[1]).width < 69) r[1] = '\u00a0' + r[1];   // notes of one width, so the bar never changes its number of rows
+      s.ctx.font = '400 10.9px "Noto Sans", system-ui, sans-serif'; while (s.ctx.measureText(r[1]).width < 69) r[1] = '\u00a0' + r[1];   // notes of one width, so the bar never changes its number of rows
       return { value: r[0], note: r[1], low: !!r[2] };
     }
   });

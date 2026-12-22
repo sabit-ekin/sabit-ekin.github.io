@@ -125,7 +125,7 @@
       s.box(sx - 8 * v, sy - 9 * v, 16 * v, 17 * v, 3 * v, '#d9a441'); s.dot(sx, sy + 9 * v, 3.4 * v, C.metal);
 
       // state of each dish, and its rain fade
-      function at(str, i, y, c, pill) { g.font = '600 ' + (s.small ? 10 : 11) + 'px Inter, system-ui, sans-serif'; var hw = g.measureText(str).width / 2, x = s.clamp(DISH[i] * w, hw + 11, w - hw - 11); if (pill) s.box(x - hw - 6, y - 8.5, hw * 2 + 12, 17, 8.5, C.panel); s.text(str, x, y, c, { align: 'center', halo: pill ? null : C.halo }); }
+      function at(str, i, y, c, pill) { g.font = '600 ' + (s.small ? 10 : 11) + 'px "Noto Sans", system-ui, sans-serif'; var hw = g.measureText(str).width / 2, x = s.clamp(DISH[i] * w, hw + 11, w - hw - 11); if (pill) s.box(x - hw - 6, y - 8.5, hw * 2 + 12, 17, 8.5, C.panel); s.text(str, x, y, c, { align: 'center', halo: pill ? null : C.halo }); }
       DISH.forEach(function (d, i) {
         var on = i === q.live; at(on ? (q.lost ? 'lost' : 'live') : q.f ? 'linking' : 'standby', i, s.lerp(gy + 7 * v, top, .5), on ? (q.lost ? C.bad : C.sat) : C.dim);
         if (q.A[i] > 1) s.alpha(s.ramp(q.A[i], 1, 2), function () { at('rain −' + Math.round(q.A[i]) + ' dB', i, dy - 29 * v, q.A[i] > MARGIN ? C.bad : C.text, true); });

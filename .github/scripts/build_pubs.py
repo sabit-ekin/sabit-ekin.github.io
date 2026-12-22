@@ -722,7 +722,7 @@ PAGE = '''<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
 <!-- Generated from the CV by .github/scripts/build_pubs.py; do not edit by hand. -->
 <style>
   :root {{
@@ -737,7 +737,7 @@ PAGE = '''<!doctype html>
     --band: #f3eee7;
     --radius: 14px;
     --serif: "EB Garamond", Georgia, serif;
-    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }}
   /* Dark: follows the system unless the theme picker forces light or dark */

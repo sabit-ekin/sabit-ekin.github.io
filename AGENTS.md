@@ -64,7 +64,7 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   points to it. `404.html` uses root-relative links (/assets/…) because GitHub Pages serves it at any missing path.
 
 ## Style
-- Keep the existing design tokens in `:root` (maroon accent, EB Garamond headings, Inter body)
+- Keep the existing design tokens in `:root` (maroon accent, EB Garamond headings, Noto Sans body; canvas labels in `assets/*.js` and `assets/sims/` name the font too)
   and the dark-mode block. Add new colors as tokens, not hard-coded values.
 - Home page sections alternate between `--bg` and a full-width `--band` (every odd `section` in `main > .wrap`),
   so a new or moved section keeps the alternation without extra markup. Section pages do the same below the banner strip: each `h2.sub` part is its own `<section class="part">`, and every

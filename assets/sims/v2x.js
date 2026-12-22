@@ -83,7 +83,7 @@
     for (var d = (phase % 1) * gap + 5; d < L - 4; d += gap) { g.globalAlpha = .95 * Math.min(1, (L - d) / 20, d / 12); g.beginPath(); g.arc(a[0], a[1], d, w - Math.min(.5, 7 / d + .05), w + Math.min(.5, 7 / d + .05)); g.stroke(); } g.restore();
   }
   function pill(s, str, x, y, color, icon) {
-    s.ctx.font = '600 ' + (s.small ? 10 : 11) + 'px Inter, system-ui, sans-serif'; var w = s.ctx.measureText(str).width + 26; x = clamp(x, w / 2 + 6, s.w - w / 2 - 6);
+    s.ctx.font = '600 ' + (s.small ? 10 : 11) + 'px "Noto Sans", system-ui, sans-serif'; var w = s.ctx.measureText(str).width + 26; x = clamp(x, w / 2 + 6, s.w - w / 2 - 6);
     s.box(x - w / 2, y - 10, w, 20, 10, s.C.pill); if (icon) s.dot(x - w / 2 + 11, y, 3.6, color); else { s.line([[x - w / 2 + 8, y - 3], [x - w / 2 + 14, y + 3]], color, 2); s.line([[x - w / 2 + 8, y + 3], [x - w / 2 + 14, y - 3]], color, 2); } s.text(str, x - w / 2 + 19, y + .5, s.C.text);
   }
   function warn(s, x, y) {                                                   // the brake warning: a small "!" sign

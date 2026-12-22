@@ -150,7 +150,7 @@
     ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b0.x), Y(b0.y)); ctx.lineTo(X(b1.x), Y(b1.y)); ctx.closePath(); ctx.fill(); ctx.restore();
   }
   function label(text, x, y, align, color) {
-    ctx.font = '600 ' + (sc < 30 ? 10 : 11) + 'px Inter, system-ui, sans-serif'; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = '600 ' + (sc < 30 ? 10 : 11) + 'px "Noto Sans", system-ui, sans-serif'; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     ctx.strokeStyle = C.halo; ctx.lineWidth = 3.5; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
   }
   function packets(pts, color) {
@@ -261,7 +261,7 @@
     ctx.save(); ctx.strokeStyle = C.dim; ctx.setLineDash([2, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y(TARGET)); ctx.lineTo(x1, y(TARGET)); ctx.stroke(); ctx.restore();
     ctx.fillStyle = C.text; ctx.beginPath(); ctx.arc(x0 + k / N * n, y(e.rate), 3, 0, 6.283); ctx.fill();
     if (ox > 50) {
-      ctx.font = '600 10px Inter, system-ui, sans-serif';
+      ctx.font = '600 10px "Noto Sans", system-ui, sans-serif';
       ctx.textAlign = 'right'; ctx.fillText('2 Gbps', x0 - 7, y(TARGET)); ctx.textAlign = 'left'; ctx.fillText('2 min', x1 + 7, y(TARGET));
     }
 

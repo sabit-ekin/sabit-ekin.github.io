@@ -14,7 +14,7 @@
   --logo-plate: #ffffff;
   --radius: 14px;
   --serif: "EB Garamond", Georgia, serif;
-  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 /* Dark: follows the system unless the theme picker forces light or dark */
 @media (prefers-color-scheme: dark) {

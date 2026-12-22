@@ -111,7 +111,7 @@
       }
       // the station's command going up to the relay
       for (k = 0; k < 64; k++) { var tc = t - k / 64 * D; if (command(on, tc) !== command(on, tc - D / 64)) { q = on2(p, r, k / 64); py = q[1] + 10 * m; pill('to ' + command(on, tc), q[0] + (s.small ? 30 : 42) * m, q[1] + 10 * m, C[command(on, tc)]); s.dot(q[0], q[1], 4.6 * m, C.text); s.dot(q[0], q[1], 2.8 * m, C[command(on, tc)]); break; } }
-      function pill(str, x, y, color) { c.font = '600 ' + (s.small ? 10 : 11) + 'px Inter, system-ui, sans-serif'; var l = c.measureText(str).width + 14; x = s.clamp(x, l / 2 + 6, w - l / 2 - 6); s.box(x - l / 2 - 1, y - 10, l + 2, 20, 10, color); s.box(x - l / 2, y - 9, l, 18, 9, C.strip); s.text(str, x, y + .5, color, { align: 'center' }); }
+      function pill(str, x, y, color) { c.font = '600 ' + (s.small ? 10 : 11) + 'px "Noto Sans", system-ui, sans-serif'; var l = c.measureText(str).width + 14; x = s.clamp(x, l / 2 + 6, w - l / 2 - 6); s.box(x - l / 2 - 1, y - 10, l + 2, 20, 10, color); s.box(x - l / 2, y - 9, l, 18, 9, C.strip); s.text(str, x, y + .5, color, { align: 'center' }); }
 
       // relay, beacon satellite, rover
       function sat(a, turn, color) { place(a, turn, function () { s.box(-17, -3.5, 34, 7, 1.5, C.panel); [-11.5, 11.5].forEach(function (x) { s.line([[x, -3.5], [x, 3.5]], C.metal, .8); }); s.box(-5.5, -6, 11, 12, 2.5, C.metal); s.dot(0, 6, 2.6, color); }); }

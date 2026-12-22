@@ -94,7 +94,7 @@ window.animLoop = (function () {
     s.dot = function (x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 6.2832); ctx.fill(); };
     s.glow = function (x, y, r, color, a) { ctx.save(); ctx.globalAlpha *= a == null ? .5 : a; var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, clear(color)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.restore(); };
     s.text = function (str, x, y, color, o) {                                  // o: size, weight, align, halo (a color drawn around the letters)
-      o = o || {}; ctx.font = (o.weight || 600) + ' ' + Math.max(10, o.size || (s.small ? 10 : 11)) + 'px Inter, system-ui, sans-serif'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      o = o || {}; ctx.font = (o.weight || 600) + ' ' + Math.max(10, o.size || (s.small ? 10 : 11)) + 'px "Noto Sans", system-ui, sans-serif'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
       if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.strokeText(str, x, y); } ctx.fillStyle = color; ctx.fillText(str, x, y);
     };
     s.packets = function (pts, color, phase, gap, r) {                         // dots moving along a path; phase 0..1 repeats

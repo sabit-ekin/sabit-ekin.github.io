@@ -155,7 +155,7 @@
       var big = s.small ? 10 : 11; s.text('terahertz', ap[0] - .16 * k, ap[1] - .34 * k, C.text, { size: big, halo: C.halo });
       var sl = pt(SURF.x, 0, SURF.z + SURF.h / 2 + .24); s.text('smart surface', Math.min(sl[0], w - 42), sl[1], C.text, { size: big, align: 'center', halo: C.halo });
       function chip(str, x, y, level, color) {                                       // what serves a user, with bars for the data received
-        g.font = '600 ' + big + 'px Inter, system-ui, sans-serif'; var cw = g.measureText(str).width + 27; x = s.clamp(x - cw / 2, 4, w - cw - 4); y = Math.min(y, h - 11);
+        g.font = '600 ' + big + 'px "Noto Sans", system-ui, sans-serif'; var cw = g.measureText(str).width + 27; x = s.clamp(x - cw / 2, 4, w - cw - 4); y = Math.min(y, h - 11);
         s.box(x, y - 9, cw, 18, 9, C.chip); for (var b = 0; b < 3; b++) { var f = level * 3 > b + .5; s.box(x + 7 + b * 4, y + 4 - (4 + b * 2.5), 3, 4 + b * 2.5, 1, f ? color : 'rgba(255,255,255,.28)'); }
         s.text(str, x + 21, y + .5, level ? C.text : C.warn, { size: big });
       }

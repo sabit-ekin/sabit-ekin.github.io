@@ -151,7 +151,7 @@
   function rgb(c) { var s = document.createElement('span'); s.style.color = c; document.body.appendChild(s); var v = getComputedStyle(s).color.match(/[\d.]+/g); s.remove(); return v.slice(0, 3).map(Number); }
   function colors() { var cs = getComputedStyle(document.documentElement); ['bg', 'gold', 'text', 'muted', 'comms', 'sense', 'iot', 'moon'].forEach(function (n) { S[n] = rgb(cs.getPropertyValue('--sky-' + n).trim()); }); }
   function sc(n, a) { var c = S[n]; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')'; }
-  function font(w, px) { return w + ' ' + px + 'px Inter, system-ui, sans-serif'; }
+  function font(w, px) { return w + ' ' + px + 'px "Noto Sans", system-ui, sans-serif'; }
   function dust(r) { return { a: Math.random() * 6.283, r: .16 + .5 * r, c: ['comms', 'sense', 'iot', 'moon', 'gold'][Math.random() * 5 | 0] }; }
 
   function layout() {
