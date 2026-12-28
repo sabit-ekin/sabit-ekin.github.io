@@ -1,9 +1,10 @@
 """Build publications.html (the full publication list) from the CV.
 
 Reads cv/publications.tex (and cv/patents.tex, which it inputs) and writes publications.html with the same
-sections and numbers as the CV PDF (J52 ... J1, C51 ... C1, and so on). Impact factors and acceptance rates
-(\\metric) are left out; awards and notes (\\award, \\pubnote) are shown. build_cv.py runs this after it builds
-the PDF; it can also be run alone:
+sections and numbers as the CV PDF (J52 ... J1, C51 ... C1, and so on). Known acceptance rates (a \\metric with a
+percentage), impact factors of published articles (\\setmetric in cv/metrics.tex), and awards and notes (\\award,
+\\pubnote) are shown; other \\metric text is left out.
+build_cv.py runs this after it builds the PDF; it can also be run alone:
 
   python3 .github/scripts/build_pubs.py
 
@@ -107,7 +108,7 @@ def tex(s):
 
 
 def pills(extra):
-    """\\award{...} and \\pubnote{...} from an entry's optional argument; \\metric{...} is dropped."""
+    """\\award{...} and \\pubnote{...} from an entry's optional argument; for \\metric{...} see rate()."""
     out = []
     i = 0
     for m in re.finditer(r'\\(award|pubnote|metric)(?![a-zA-Z])', extra):
@@ -122,7 +123,20 @@ def pills(extra):
     return out
 
 
+def rate(extra):
+    """The acceptance rate in \\metric{acceptance rate 24\\% (2024); ...}, or '' when it gives no percentage."""
+    m = re.search(r'\\metric\{acceptance rate ([^;{}]*\d\\%[^;{}]*)', extra)
+    return tex(m.group(1).replace('\\%', '%')) if m else ''
+
+
+def impact_factors(src):
+    """{journal name: '8.4 (2025)'} from the \\setmetric{journal}{IF 8.4 (2025)} lines of metrics.tex."""
+    s = strip_comments(open(os.path.join(src, 'metrics.tex'), encoding='utf-8').read())
+    return dict(re.findall(r'\\setmetric\{(.+?)\}\{IF (\d[^{}]*)\}', s))
+
+
 def parse(src):
+    factors = impact_factors(src)
     pubs = strip_comments(open(os.path.join(src, 'publications.tex'), encoding='utf-8').read())
     patents = strip_comments(open(os.path.join(src, 'patents.tex'), encoding='utf-8').read())
     patents = re.sub(r'\\ifdefined\\cvpatentsseparate.*?\\else(.*?)\\fi', r'\1', patents, flags=re.S)
@@ -164,7 +178,8 @@ def parse(src):
                 cur['groups'].append({'year': '', 'items': []})
             cur['groups'][-1]['items'].append({'kind': kind, 'prefix': prefix, 'authors': tex(f[0]),
                                                'title': tex(f[1]), 'venue': tex(f[2]), 'details': tex(f[3]),
-                                               'doi': f[4], 'pills': pills(extra)})
+                                               'doi': f[4], 'pills': pills(extra), 'rate': rate(extra),
+                                               'if': factors.get(f[2], '') if prefix == 'J' else ''})
     # numbers as in the CV: count down for published lists, up for in-progress ones
     counts = {}
     for s in sections:
@@ -186,7 +201,7 @@ def check(sections):
     for s in sections:
         for g in s['groups']:
             for it in g['items']:
-                text = ' '.join([it['authors'], it['title'], it['venue'], it['details']] + [p[1] for p in it['pills']])
+                text = ' '.join([it['authors'], it['title'], it['venue'], it['details'], it['rate']] + [p[1] for p in it['pills']])
                 if re.search(r'[\\${}]', text):
                     bad.append(it['n'] + ': ' + text)
     if bad:
@@ -557,6 +572,10 @@ def entry(it, rec=None):
     else:
         v = ', '.join(x for x in (f'<i>{it["venue"]}</i>' if it['venue'] else '', it['details']) if x)
         v = v[:1].upper() + v[1:]
+    if it['rate']:
+        v += f' · Acceptance rate {it["rate"]}'
+    if it['if']:
+        v += f' · Impact factor {it["if"]}'
     h = ''.join(f'<span class="pub-{"hl" if k == "award" else "note"}">{p}</span>' for k, p in it['pills'])
     n, x, a = it['n'], [], clean_abstract(rec.get('abstract', ''))
     if a:               # the abstract sits below the row, folded (find-in-page still reaches it)
