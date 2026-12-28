@@ -118,7 +118,9 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   only; `--check` lists where Crossref and the CV disagree: the CV wins, so fix whichever is wrong). Commit the
   page, the .bib and the JSON together. Never add a free-version link by guess: only the same paper (same DOI or
   same title); a record edited by hand needs `"manual": true`. Manuscripts not yet published get no Cite button.
-- Add news: add an `<li>` at the top of the Highlights `.timeline` in `index.html`; keep at most ~8 items.
+- Add news: add an `<li>` at the top of the Highlights `.timeline` in `index.html`; keep at most ~8 items. Link each one to
+  its place on the site (honors: `leadership.html#honors`; a project or course card: give it an `id`). A link to a paper
+  carries the paper's title, `<a href="publications.html#J51" data-paper="full title">`, so `build_pubs.py` can renumber it.
 - CV: the LaTeX sources are in `cv/` (main document `cv/main.tex`; layout in `cvstyle.sty`; papers in
   `publications.tex`; grants in `funding.tex`; how-to in `cv/README.txt`). `cv/` is its own private repo
   (`sabit-ekin/cv`), ignored by this site's repo: commit and push CV edits there, never here. It is no longer

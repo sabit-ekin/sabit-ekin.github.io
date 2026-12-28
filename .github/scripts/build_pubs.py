@@ -634,6 +634,8 @@ def render(sections, counts, meta, bibv):
 
 
 PAPER_LINK = re.compile(r'<a href="publications\.html#([A-Z]+\d+)" aria-label="\1: ([^"]*)" title="([^"]*)">\1</a>')
+# The same with other link text (the home page's highlights): the paper's title is in data-paper.
+TITLE_LINK = re.compile(r'<a href="publications\.html#([A-Z]+\d+)" data-paper="([^"]*)">')
 
 
 def sync_links(page, folder):
@@ -660,12 +662,14 @@ def sync_links(page, folder):
                 print(f'WARNING: {name} links {n} "{html.unescape(title)}", which is not in the list{hint}. Fix the link by hand.')
                 return m[0]
             moved[n] = same[0]
+            if m.re is TITLE_LINK:
+                return f'<a href="publications.html#{same[0]}" data-paper="{title}">'
             return f'<a href="publications.html#{same[0]}" aria-label="{same[0]}: {title}" title="{m[3]}">{same[0]}</a>'
 
-        new = PAPER_LINK.sub(fix, old)
-        plain = len(re.findall(r'publications\.html#[A-Z]+\d', new)) - len(PAPER_LINK.findall(new))
+        new = TITLE_LINK.sub(fix, PAPER_LINK.sub(fix, old))
+        plain = len(re.findall(r'publications\.html#[A-Z]+\d', new)) - len(PAPER_LINK.findall(new)) - len(TITLE_LINK.findall(new))
         if plain:
-            print(f'WARNING: {name} has {plain} paper link(s) without the paper\'s title (aria-label and title), so they cannot be checked.')
+            print(f'WARNING: {name} has {plain} paper link(s) without the paper\'s title (aria-label and title, or data-paper), so they cannot be checked.')
         if moved:
             new = re.sub(r'Last updated [A-Z][a-z]+ \d{4}', 'Last updated ' + datetime.date.today().strftime('%B %Y'), new)
             open(path, 'w', encoding='utf-8').write(new)

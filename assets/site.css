@@ -46,6 +46,7 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+h2.sub[id], .project[id], .course[id] { scroll-margin-top: 24px; }  /* linked headings and cards: clear of the top bar */
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.65 var(--sans);
