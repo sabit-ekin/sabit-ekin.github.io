@@ -98,8 +98,8 @@ Instructions for AI agents (Codex, Claude Code) editing this repository.
   forward to `publications.html`.
 - Full publication list: `publications.html` is generated from `cv/publications.tex` (+ `patents.tex`) by
   `python3 .github/scripts/build_pubs.py` (also run by `build_cv.py`); numbering matches the CV (J52 … J1).
-  Never edit it by hand: change the CV and rerun. Known acceptance rates (`\metric{acceptance rate 24\% (2024)}`) are shown at
-  the end of the venue line; a conference paper without a known rate gets no tag, in the CV or here (the note by the
+  Never edit it by hand: change the CV and rerun. Known acceptance rates (`\metric{acceptance rate 24\% (2024)}`) are shown as
+  a badge (`.pub-m`) at the right end of the entry's button row; a conference paper without a known rate gets no tag, in the CV or here (the note by the
   "Conference papers" heading, from the CV, covers it). Impact factors of
   published articles (`cv/metrics.tex`) are shown the same way, with a note by the "Journal articles" heading that
   names their year: when the new ones come out (every summer), update the values and that year together.

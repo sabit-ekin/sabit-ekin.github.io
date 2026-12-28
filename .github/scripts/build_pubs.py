@@ -130,9 +130,10 @@ def rate(extra):
 
 
 def impact_factors(src):
-    """{journal name: '8.4 (2025)'} from the \\setmetric{journal}{IF 8.4 (2025)} lines of metrics.tex."""
+    """{journal name: '8.4 (2025)'} from the \\setmetric{journal}{IF 8.4 (2025)} lines of metrics.tex;
+    'new journal' for {new journal, no IF yet}."""
     s = strip_comments(open(os.path.join(src, 'metrics.tex'), encoding='utf-8').read())
-    return dict(re.findall(r'\\setmetric\{(.+?)\}\{IF (\d[^{}]*)\}', s))
+    return dict(re.findall(r'\\setmetric\{(.+?)\}\{(?:IF (?=\d))?(\d[^{}]*|new journal)[^{}]*\}', s))
 
 
 def parse(src):
@@ -572,10 +573,6 @@ def entry(it, rec=None):
     else:
         v = ', '.join(x for x in (f'<i>{it["venue"]}</i>' if it['venue'] else '', it['details']) if x)
         v = v[:1].upper() + v[1:]
-    if it['rate']:
-        v += f' · Acceptance rate {it["rate"]}'
-    if it['if']:
-        v += f' · Impact factor {it["if"]}'
     h = ''.join(f'<span class="pub-{"hl" if k == "award" else "note"}">{p}</span>' for k, p in it['pills'])
     n, x, a = it['n'], [], clean_abstract(rec.get('abstract', ''))
     if a:               # the abstract sits below the row, folded (find-in-page still reaches it)
@@ -588,6 +585,10 @@ def entry(it, rec=None):
     for l in rec.get('links', []):
         x.append(f'<a class="pub-l" href="{html.escape(l["url"])}">Free version · {html.escape(l["label"])}'
                  f'<span class="sr-only"> of {n}</span></a>')
+    for label, val in (('Impact factor', it['if']), ('Acceptance rate', it['rate'])):   # a badge at the end of the row
+        if val:
+            num, _, yr = val.partition(' (')
+            x.append(f'<span class="pub-m"><span>{label}</span> <b>{num}{f" <small>({yr}</small>" if yr else ""}</b></span>')
     if x:
         h += '<span class="pub-x">' + ''.join(x) + '</span>'
     if a:
@@ -924,6 +925,12 @@ PAGE = '''<!doctype html>
   .abs p {{ margin: 6px 0 2px; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); font-size: .9rem; max-width: 84ch; }}  /* the box is on the p: a folded .abs takes no room */
   html:not(.js) .abs {{ display: block !important; content-visibility: visible !important; }}  /* no script: abstracts shown */
   .pub-oa {{ font: 500 .78rem/1.5 var(--sans); padding: 2px 11px; border-radius: 999px; background: var(--chip); color: var(--muted); }}  /* a label, not a control */
+  /* impact factor or acceptance rate: a two-part badge at the right end of the row; square corners, so it does not look like a button */
+  .pub-m {{ display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font: 500 .78rem/1.5 var(--sans); white-space: nowrap; }}
+  .pub-m > span {{ padding: 2px 9px; background: var(--chip); color: var(--muted); }}
+  .pub-m b {{ padding: 2px 9px; background: var(--surface); color: var(--maroon); font-weight: 700; }}
+  .pub-m small {{ font-size: .72rem; font-weight: 400; color: var(--muted); }}
+  @media (max-width: 640px) {{ .pub-m {{ margin-left: 0; }} }}
   .bib {{ margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }}
   .bib pre {{ margin: 0; padding: 12px 14px 8px; font: 400 .78rem/1.55 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }}
   .bib-bar {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 0 14px 12px; font-size: .82rem; color: var(--muted); }}
@@ -1089,7 +1096,7 @@ PAGE = '''<!doctype html>
   (function () {{
     var q = document.getElementById('q'), out = document.getElementById('q-count'), none = document.getElementById('none');
     var items = Array.prototype.slice.call(document.querySelectorAll('ol.pubs li'));
-    var text = items.map(function (li) {{ var y = li.closest('.yr'); var t = Array.prototype.map.call(li.querySelectorAll('.pub-t, .pub-a, .pub-v, .pub-hl, .pub-note, .pub-oa, .pub-l'), function (e) {{ return e.textContent; }}).join(' '); return (li.dataset.n + ' ' + t + ' ' + (y ? y.dataset.year : '')).toLowerCase(); }});
+    var text = items.map(function (li) {{ var y = li.closest('.yr'); var t = Array.prototype.map.call(li.querySelectorAll('.pub-t, .pub-a, .pub-v, .pub-hl, .pub-note, .pub-oa, .pub-l, .pub-m'), function (e) {{ return e.textContent; }}).join(' '); return (li.dataset.n + ' ' + t + ' ' + (y ? y.dataset.year : '')).toLowerCase(); }});
     function run() {{
       var words = q.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
       items.forEach(function (li, i) {{
